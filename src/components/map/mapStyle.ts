@@ -1,27 +1,22 @@
-import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { LayerSpecification } from 'maplibre-gl';
 
-// Dark raster basemap without labels, so the transit network is the loudest
-// thing on screen. Network layers are added on top once data has loaded.
+// OpenFreeMap's dark vector basemap: free, no key, drawn by MapLibre itself.
+// Network layers are added on top once data has loaded.
+export const BASE_STYLE = 'https://tiles.openfreemap.org/styles/dark';
 
-export const BASE_STYLE: StyleSpecification = {
-  version: 8,
-  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
-  sources: {
-    basemap: {
-      type: 'raster',
-      tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-      ],
-      tileSize: 256,
-      maxzoom: 16,
-      attribution: 'Esri, HERE, Garmin, © OpenStreetMap contributors',
-    },
-  },
-  layers: [
-    { id: 'background', type: 'background', paint: { 'background-color': '#05070b' } },
-    { id: 'basemap', type: 'raster', source: 'basemap' },
-  ],
-};
+/** Basemap layers that compete with the transit network: paths, one-way arrows, its own rail. */
+export const HIDDEN_BASE_LAYERS = [
+  'highway_path',
+  'road_oneway',
+  'road_oneway_opposite',
+  'railway_transit',
+  'railway_transit_dashline',
+  'railway_minor',
+  'railway_minor_dashline',
+  'railway',
+  'railway_dashline',
+  'aeroway-taxiway',
+];
 
 export const SOURCES = {
   routes: 'routes',
@@ -116,7 +111,7 @@ export const NETWORK_LAYERS: LayerSpecification[] = [
     minzoom: 15,
     layout: {
       'text-field': ['get', 'label'],
-      'text-font': ['Open Sans Bold'],
+      'text-font': ['Noto Sans Bold'],
       'text-size': 10,
       'text-allow-overlap': true,
     },

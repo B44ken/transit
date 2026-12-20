@@ -8,7 +8,7 @@ import type { Place } from '@/lib/places';
 import type { Trip } from '@/lib/planner/types';
 import type { LngLat, Vehicle } from '@/lib/types';
 import { routesGeoJSON, stationsGeoJSON, tripGeoJSON, vehiclesGeoJSON } from './mapData';
-import { BASE_STYLE, NETWORK_LAYERS, ROUTE_LAYER_IDS, ROUTE_OPACITY, SOURCES } from './mapStyle';
+import { BASE_STYLE, HIDDEN_BASE_LAYERS, NETWORK_LAYERS, ROUTE_LAYER_IDS, ROUTE_OPACITY, SOURCES } from './mapStyle';
 import { useMarker } from './useMarker';
 import styles from './TransitMap.module.css';
 
@@ -57,6 +57,7 @@ export default function TransitMap(props: Props) {
     m.touchZoomRotate.disableRotation();
     m.on('click', (e) => onTap.current([e.lngLat.lng, e.lngLat.lat]));
     m.on('load', () => {
+      HIDDEN_BASE_LAYERS.forEach((id) => m.setLayoutProperty(id, 'visibility', 'none'));
       const empty = { type: 'FeatureCollection' as const, features: [] };
       m.addSource(SOURCES.routes, { type: 'geojson', data: routesGeoJSON(network) });
       m.addSource(SOURCES.stations, { type: 'geojson', data: stationsGeoJSON(network) });

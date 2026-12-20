@@ -62,4 +62,4 @@ shows "every few min" and surface routes show "no live times", never invented co
 - No GTFS schedules, so there are no timetabled departures — only live or "frequent".
 - The planner uses typical waits per mode, not real headways.
 - Places are stored on the device only.
-- Map tiles are Esri's dark gray canvas; check their terms before heavy public use.
+- Map tiles are OpenFreeMap's dark style (free, no key).
