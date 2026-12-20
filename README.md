@@ -5,7 +5,8 @@ A Toronto (TTC) transit app built around doing as little as possible:
 - **Open it** → departures near you, plus your usual places with live trip times. No taps.
 - **Tap the map** → that's your destination (B). Tap again to move it.
 - **Drag** either pin to adjust. Your start (A) follows you until you drag it; the locate button snaps it back.
-- **Search** (top right) is there for places you can't easily tap.
+- **Search** (top right) finds your places, stations, stops, and any Toronto address or landmark
+  (via Photon, an OpenStreetMap geocoder).
 
 B clears itself when you arrive or when you come back to the app after 30 minutes.
 Places are learned: keep a destination for 20 seconds and it counts as a visit.
@@ -36,7 +37,7 @@ src/
     headsign.ts             which direction a vehicle/trip is heading
     planner/                trip planner (graph + Dijkstra), run in a Web Worker
     places.ts               learned destinations and their ranking
-    search.ts               destination search
+    search.ts               destination search: local network, plus Photon for addresses
   hooks/                    one concern each: network, vehicles, location, trips, places, journey
   components/
     TransitApp.tsx          app state and layout
@@ -61,4 +62,4 @@ shows "every few min" and surface routes show "no live times", never invented co
 - No GTFS schedules, so there are no timetabled departures — only live or "frequent".
 - The planner uses typical waits per mode, not real headways.
 - Places are stored on the device only.
-- Map tiles are CARTO's dark basemap; check their terms before shipping publicly.
+- Map tiles are Esri's dark gray canvas; check their terms before heavy public use.

@@ -31,9 +31,14 @@ export function TransitApp() {
   const location = useLocation();
   const { places, record } = usePlaces();
 
+  // The last search pick, so B keeps the name it was found by until it moves.
+  const [picked, setPicked] = useState<SearchResult | null>(null);
   const nameOf = useCallback(
-    (at: LngLat) => (network && placeName(network, toXY(at))) ?? 'Dropped pin',
-    [network],
+    (at: LngLat) => {
+      if (picked && picked.at[0] === at[0] && picked.at[1] === at[1]) return picked.name;
+      return (network && placeName(network, toXY(at))) ?? 'Dropped pin';
+    },
+    [network, picked],
   );
   const learn = useCallback((at: LngLat) => record(at, nameOf(at)), [record, nameOf]);
   const journey = useJourney(location.position, learn);
@@ -142,6 +147,7 @@ export function TransitApp() {
           onClose={() => setSearchOpen(false)}
           onPick={(result: SearchResult) => {
             setSearchOpen(false);
+            setPicked(result);
             goTo(result.at);
           }}
         />

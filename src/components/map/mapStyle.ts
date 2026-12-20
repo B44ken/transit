@@ -9,11 +9,12 @@ export const BASE_STYLE: StyleSpecification = {
   sources: {
     basemap: {
       type: 'raster',
-      tiles: ['a', 'b', 'c', 'd'].map(
-        (s) => `https://${s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png`,
-      ),
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      ],
       tileSize: 256,
-      attribution: '© OpenStreetMap contributors © CARTO',
+      maxzoom: 16,
+      attribution: 'Esri, HERE, Garmin, © OpenStreetMap contributors',
     },
   },
   layers: [
