@@ -1,0 +1,47 @@
+:root {
+  --bg: #05070b;
+  --surface: #12161d;
+  --surface-2: #1a2029;
+  --line: #222934;
+  --line-strong: #39414f;
+  --ink: #f4f5f8;
+  --dim: #8b94a6;
+  --faint: #5b6373;
+  --accent: #4c8bf5;
+  --live: #3ec27b;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Keep MapLibre's attribution readable on the dark map. */
+.maplibregl-ctrl-attrib {
+  background: rgba(18, 22, 29, 0.7) !important;
+  color: var(--dim);
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--dim) !important;
+}

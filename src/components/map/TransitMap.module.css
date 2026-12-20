@@ -1,0 +1,84 @@
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+/* Pins have a 44px touch target around a smaller visible dot. */
+.me,
+.origin,
+.destination,
+.place {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  position: relative;
+  cursor: grab;
+}
+
+.me::after,
+.origin::after,
+.destination::after,
+.place::after {
+  content: '';
+  display: block;
+  border-radius: 50%;
+}
+
+/* You: a blue dot with a soft pulse. */
+.me::before {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2.4s ease-out infinite;
+}
+
+.me::after {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  border: 3px solid var(--bg);
+}
+
+/* A dragged-away origin: a white pin, so it's clear it no longer follows you. */
+.origin::after {
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.15);
+}
+
+.destination::after {
+  width: 18px;
+  height: 18px;
+  background: var(--bg);
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.15);
+}
+
+.place {
+  cursor: pointer;
+}
+
+.place::after {
+  width: 10px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
