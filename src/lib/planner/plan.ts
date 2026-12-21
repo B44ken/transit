@@ -1,7 +1,7 @@
 import type { LngLat } from '../types';
 import { bearingAt, distance, slice, toLngLat, toXY } from '../geo';
 import { headsignFor } from '../headsign';
-import { MODES, walkMinutes } from '../modes';
+import { speedOf, walkMinutes } from '../modes';
 import { placeName, type Network } from '../network';
 import { buildGraph, DESTINATION, ORIGIN, type Edge, type Graph } from './graph';
 import { MinHeap } from './heap';
@@ -130,7 +130,7 @@ function toLegs(net: Network, graph: Graph, steps: { from: number; to: number; e
       to: toLngLat(end.at),
       path: slice(line.path, start.along, end.along).map(toLngLat),
       meters,
-      minutes: meters / MODES[line.route.kind].speed,
+      minutes: meters / speedOf(line.route),
       waitMinutes: pendingWait,
       bearing,
       towards: headsignFor(net, line.route, start.at, bearing),

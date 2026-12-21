@@ -30,6 +30,7 @@ const ROUTE_LAYERS: { kind: string; width: number; opacity: number; minzoom?: nu
   { kind: 'nightbus', width: 1.2, opacity: 0.45, minzoom: 13 },
   { kind: 'bus', width: 2, opacity: 0.55 },
   { kind: 'streetcar', width: 2.6, opacity: 0.9 },
+  { kind: 'rail', width: 3.5, opacity: 0.95 },
   { kind: 'subway', width: 4.5, opacity: 1 },
 ];
 

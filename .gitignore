@@ -4,3 +4,4 @@ next-env.d.ts
 *.tsbuildinfo
 dist
 .DS_Store
+scripts/cache

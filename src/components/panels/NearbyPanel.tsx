@@ -88,6 +88,8 @@ function ArrivalTimes({ arrival }: { arrival: Arrival }) {
     }
     case 'frequent':
       return <div className={styles.timeNote}>Every few min</div>;
+    case 'every':
+      return <div className={styles.timeNote}>About every {arrival.minutes} min</div>;
     case 'unknown':
       return <div className={styles.timeNote}>No live times</div>;
   }

@@ -1,7 +1,7 @@
 import type { XY } from '../types';
 import { distance, pointAt } from '../geo';
 import { Grid } from '../grid';
-import { MODES, runsNow, walkMinutes } from '../modes';
+import { runsNow, speedOf, waitOf, walkMinutes } from '../modes';
 import type { Network } from '../network';
 
 // The planner works on a sampled graph of the network around the trip:
@@ -51,7 +51,7 @@ export function buildGraph(net: Network, origin: XY, destination: XY, night: boo
   ];
   const edges: Edge[][] = [[], []];
   const routeOf = (n: number) => (nodes[n].line < 0 ? null : net.lines[nodes[n].line].route.id);
-  const waitAt = (n: number) => MODES[net.lines[nodes[n].line].route.kind].typicalWait;
+  const waitAt = (n: number) => waitOf(net.lines[nodes[n].line].route);
   const add = (from: number, edge: Edge) => edges[from].push(edge);
 
   const pad = Math.max(REGION_PAD_M, distance(origin, destination) * 0.3);
@@ -61,16 +61,21 @@ export function buildGraph(net: Network, origin: XY, destination: XY, night: boo
     y >= Math.min(origin[1], destination[1]) - pad &&
     y <= Math.max(origin[1], destination[1]) + pad;
 
-  // Ride edges: sample each line, connecting consecutive in-region samples.
+  // Ride edges: sample each line (or take its stops, if it only stops at
+  // stops), connecting consecutive in-region points.
   const grid = new Grid<number>(TRANSFER_M);
   net.lines.forEach((line, lineIndex) => {
     if (!runsNow(line.route, night)) return;
-    const { speed } = MODES[line.route.kind];
+    const speed = speedOf(line.route);
     const steps = Math.max(1, Math.round(line.path.length / SAMPLE_M));
+    const points =
+      line.stops ??
+      Array.from({ length: steps + 1 }, (_, s) => {
+        const along = (s / steps) * line.path.length;
+        return { at: pointAt(line.path, along), along };
+      });
     let prev = -1;
-    for (let s = 0; s <= steps; s++) {
-      const along = (s / steps) * line.path.length;
-      const at = pointAt(line.path, along);
+    for (const { at, along } of points) {
       if (!inRegion(at)) {
         prev = -1;
         continue;
@@ -79,7 +84,7 @@ export function buildGraph(net: Network, origin: XY, destination: XY, night: boo
       edges.push([]);
       grid.insert(at, id);
       if (prev >= 0) {
-        const minutes = (along - nodes[prev].along) / speed;
+        const minutes = Math.abs(along - nodes[prev].along) / speed;
         add(prev, { to: id, minutes, kind: 'ride', waitMinutes: 0 });
         add(id, { to: prev, minutes, kind: 'ride', waitMinutes: 0 });
       }

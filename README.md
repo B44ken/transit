@@ -1,6 +1,6 @@
 # Transit
 
-A Toronto (TTC) transit app built around doing as little as possible:
+A Toronto transit app (TTC and GO) built around doing as little as possible:
 
 - **Open it** → departures near you, plus your usual places with live trip times. No taps.
 - **Tap the map** → that's your destination (B). Tap again to move it.
@@ -44,7 +44,11 @@ src/
     map/                    MapLibre map, layers and markers
     panels/                 sheet contents: nearby board, trip answer
     BottomSheet.tsx         the one draggable sheet
-scripts/build-data.mjs      regenerates public/data/network.json from scripts/source/
+scripts/
+  build-data.mjs            regenerates public/data/network.json: TTC export + every GTFS feed
+  feeds.mjs                 the GTFS feeds to merge (one entry per agency)
+  gtfs.mjs                  downloads a feed (cached in scripts/cache) and reads its tables
+  convert.mjs               one feed → routes with stops, measured speed and frequency
 ```
 
 ## Data
@@ -52,6 +56,11 @@ scripts/build-data.mjs      regenerates public/data/network.json from scripts/so
 `public/data/network.json` holds route shapes, stops and subway stations, derived from the
 TTC's GTFS feed (via the original prototype's export in `scripts/source/`). Run
 `npm run build:data` to regenerate it.
+
+Other agencies come from their GTFS feeds, listed in `scripts/feeds.mjs` (so far GO Transit).
+Each route is measured on the feed's busiest weekday: its stop patterns, median speed and
+daytime headway. These routes are boarded only at their stops, and show "about every N min"
+until live data is wired in. Delete `scripts/cache/<feed>.zip` to pull a fresh feed.
 
 Live positions come from the public umoiq (NextBus) feed, polled straight from the browser. ETAs are estimated from where each
 vehicle is and how fast that mode usually moves. When the feed is down the app says so: subway

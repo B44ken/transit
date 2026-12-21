@@ -6,6 +6,8 @@ import { nearestOnPolyline, polyline, toXY, type LineHit, type Polyline } from '
 export interface RouteLine {
   route: Route;
   path: Polyline;
+  /** Boarding points along the path, for routes that only stop at stops. */
+  stops?: { at: XY; along: number }[];
 }
 
 export interface Network {
@@ -25,7 +27,15 @@ const LINE_SAMPLE_M = 60;
 
 export function buildNetwork(data: NetworkData): Network {
   const lines: RouteLine[] = data.routes.flatMap((route) =>
-    route.lines.filter((l) => l.length >= 2).map((l) => ({ route, path: polyline(l.map(toXY)) })),
+    route.lines.flatMap((l, i) => {
+      if (l.length < 2) return [];
+      const path = polyline(l.map(toXY));
+      const stops = route.boardAt?.[i].map((p) => {
+        const at = toXY(p);
+        return { at, along: nearestOnPolyline(path, at).along };
+      });
+      return [{ route, path, ...(stops && { stops }) }];
+    }),
   );
 
   // Index each line by points sampled along it, so lookups find a line even
@@ -78,10 +88,14 @@ export function linesNear(net: Network, p: XY, radius: number): NearbyLine[] {
   return [...bestByRoute.values()].sort((a, b) => a.hit.dist - b.hit.dist);
 }
 
-/** A human name for a point: the subway station or stop nearest to it. */
+/** "Union Station" for the subway; GTFS station names are already whole ("Whitby GO"). */
+export const stationLabel = (station: Station) =>
+  station.line === 'GO' ? station.name : `${station.name} Station`;
+
+/** A human name for a point: the station or stop nearest to it. */
 export function placeName(net: Network, p: XY): string | null {
   const station = net.index.stationGrid.near(p, 250)[0];
-  if (station) return `${station.item.name} Station`;
+  if (station) return stationLabel(station.item);
   return net.index.stopGrid.near(p, 400)[0]?.item.name ?? null;
 }
 

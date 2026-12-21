@@ -1,5 +1,5 @@
 import type { LngLat } from './types';
-import type { Network } from './network';
+import { stationLabel, type Network } from './network';
 import type { Place } from './places';
 
 export interface SearchResult {
@@ -68,8 +68,9 @@ export function searchDestinations(net: Network, places: Place[], query: string,
 
   for (const p of places) if (matches(p.name)) add({ name: p.name, kind: 'place', at: p.at });
   for (const s of net.stations) {
-    const name = `${s.name} Station`;
-    if (matches(name)) add({ name, kind: 'station', at: [s.lon, s.lat] });
+    const name = stationLabel(s);
+    const detail = s.line === 'GO' ? 'GO station' : undefined;
+    if (matches(name)) add({ name, kind: 'station', at: [s.lon, s.lat], ...(detail && { detail }) });
   }
   for (const s of net.stops) if (matches(s.name)) add({ name: s.name, kind: 'stop', at: [s.lon, s.lat] });
 

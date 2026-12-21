@@ -14,7 +14,15 @@ export const MODES: Record<RouteKind, ModeProfile> = {
   streetcar: { speed: 230, typicalWait: 5 },
   bus: { speed: 300, typicalWait: 6 },
   nightbus: { speed: 420, typicalWait: 15 },
+  rail: { speed: 800, typicalWait: 15 },
 };
+
+/** The route's measured speed, else its mode's. */
+export const speedOf = (route: Route) => route.speed ?? MODES[route.kind].speed;
+
+/** Expected wait with no live data: half the measured headway, else the mode's. */
+export const waitOf = (route: Route) =>
+  route.headwayMin != null ? route.headwayMin / 2 : MODES[route.kind].typicalWait;
 
 export const walkMinutes = (metres: number) => metres / WALK_M_PER_MIN;
 

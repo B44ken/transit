@@ -1,7 +1,9 @@
-// Builds public/data/network.json from the source files in scripts/source.
+// Builds public/data/network.json: the TTC from the prototype's export in
+// scripts/source, plus every GTFS feed in feeds.mjs (downloaded into
+// scripts/cache; delete a zip there to refresh that feed).
 //
-// Source files (exported from the original prototype, itself derived from the
-// TTC's GTFS feed):
+// TTC source files (exported from the original prototype, itself derived from
+// the TTC's GTFS feed):
 //   routes.json   – route geometry in Web Mercator pixels at zoom 13
 //   stops.json    – every surface stop, same coordinate space
 //   stations.json – subway stations in lat/lon
@@ -12,6 +14,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { convertFeed } from './convert.mjs';
+import { FEEDS } from './feeds.mjs';
+import { fetchFeed } from './gtfs.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (name) => JSON.parse(readFileSync(join(here, 'source', name), 'utf8'));
@@ -34,6 +39,7 @@ const COLOR_VARS = {
 
 const routes = read('routes.json').map((r) => ({
   id: r.i,
+  agency: 'TTC',
   label: r.g,
   kind: r.k,
   name: r.t,
@@ -58,6 +64,13 @@ const stations = read('stations.json').map((s) => ({
   lat: round(s.lat),
 }));
 
+const network = { routes, stops, stations };
+for (const feed of FEEDS) {
+  const part = convertFeed(feed, await fetchFeed(feed, join(here, 'cache')));
+  console.log(`${feed.agency}: ${part.routes.length} routes, ${part.stops.length} stops, ${part.stations.length} stations`);
+  for (const key of Object.keys(network)) network[key].push(...part[key]);
+}
+
 const out = join(here, '..', 'public', 'data', 'network.json');
-writeFileSync(out, JSON.stringify({ routes, stops, stations }));
+writeFileSync(out, JSON.stringify(network));
 console.log(`wrote ${routes.length} routes, ${stops.length} stops, ${stations.length} stations → ${out}`);

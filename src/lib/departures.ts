@@ -1,7 +1,7 @@
 import type { Route, Vehicle, XY } from './types';
-import { angleBetween, bearingAt, nearestOnPolyline, toXY, type LineHit } from './geo';
+import { angleBetween, bearingAt, distance, nearestOnPolyline, toXY, type LineHit } from './geo';
 import { headsignFor, shortHeadsign } from './headsign';
-import { MODES, runsNow, walkMinutes } from './modes';
+import { runsNow, speedOf, waitOf, walkMinutes } from './modes';
 import { linesNear, placeName, type Network, type RouteLine } from './network';
 
 export type Arrival =
@@ -9,6 +9,8 @@ export type Arrival =
   | { kind: 'live'; minutes: number[] }
   /** No live feed, but the line runs every few minutes (subway). */
   | { kind: 'frequent' }
+  /** No live feed; the timetable runs about this often (GTFS routes). */
+  | { kind: 'every'; minutes: number }
   | { kind: 'unknown' };
 
 export interface Departure {
@@ -44,7 +46,7 @@ interface Approach {
 
 /** Vehicles on `line` heading towards `hit`, with their ETA. */
 function approaching(line: RouteLine, hit: LineHit, vehicles: Vehicle[]): Approach[] {
-  const { speed } = MODES[line.route.kind];
+  const speed = speedOf(line.route);
   const out: Approach[] = [];
   for (const v of vehicles) {
     const at = nearestOnPolyline(line.path, toXY([v.lon, v.lat]));
@@ -75,8 +77,12 @@ export function nearbyDepartures(
   for (const { line, hit } of linesNear(net, at, radius)) {
     const { route } = line;
     if (!runsNow(route, night)) continue;
-    const walkMin = walkMinutes(hit.dist);
-    const base = { route, stopName: placeName(net, hit.point), walkMeters: hit.dist };
+    // Routes that only stop at stops are caught at their nearest stop, not the line.
+    const stop = line.stops && nearest(line.stops.map((s) => s.at), at);
+    if (stop && stop.dist > radius) continue;
+    const walkMeters = stop ? stop.dist : hit.dist;
+    const walkMin = walkMinutes(walkMeters);
+    const base = { route, stopName: placeName(net, stop ? stop.at : hit.point), walkMeters };
     const live = vehicles?.get(route.id);
 
     if (live) {
@@ -97,10 +103,16 @@ export function nearbyDepartures(
       continue;
     }
 
-    // With a working feed, a surface route with no vehicles isn't running.
-    if (vehicles && route.kind !== 'subway') continue;
+    // With a working feed, a TTC surface route with no vehicles isn't running.
+    // Other agencies aren't in the feed.
+    if (vehicles && route.agency === 'TTC' && route.kind !== 'subway') continue;
 
-    const arrival: Arrival = route.kind === 'subway' ? { kind: 'frequent' } : { kind: 'unknown' };
+    const arrival: Arrival =
+      route.kind === 'subway'
+        ? { kind: 'frequent' }
+        : route.headwayMin != null
+          ? { kind: 'every', minutes: route.headwayMin }
+          : { kind: 'unknown' };
     // Unknown times rank below anything we can actually promise.
     const penalty = arrival.kind === 'unknown' ? 10 : 0;
     for (const headsign of route.headsigns) {
@@ -108,7 +120,7 @@ export function nearbyDepartures(
         ...base,
         towards: shortHeadsign(headsign),
         arrival,
-        score: walkMin + MODES[route.kind].typicalWait + penalty,
+        score: walkMin + waitOf(route) + penalty,
       });
     }
   }
@@ -134,4 +146,13 @@ export function arrivalsAt(
   return approaching(near.line, near.hit, live)
     .filter((a) => angleBetween(a.bearing, travelBearing) < 90)
     .map((a) => a.minutes);
+}
+
+function nearest(points: XY[], p: XY): { at: XY; dist: number } {
+  let best = { at: points[0], dist: Infinity };
+  for (const at of points) {
+    const dist = distance(at, p);
+    if (dist < best.dist) best = { at, dist };
+  }
+  return best;
 }

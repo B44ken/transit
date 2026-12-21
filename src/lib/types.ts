@@ -4,10 +4,14 @@ export type LngLat = [lon: number, lat: number];
 /** Planar metres around Toronto (see geo.ts). All geometry maths uses this. */
 export type XY = [x: number, y: number];
 
-export type RouteKind = 'subway' | 'streetcar' | 'bus' | 'nightbus';
+/** `rail` is regional rail (GO trains). */
+export type RouteKind = 'subway' | 'streetcar' | 'bus' | 'nightbus' | 'rail';
 
 export interface Route {
+  /** Unique across agencies, e.g. "504" (TTC) or "GO-LW". */
   id: string;
+  /** "TTC", "GO", … Live vehicle positions only cover the TTC. */
+  agency: string;
   label: string;
   kind: RouteKind;
   name: string;
@@ -16,6 +20,15 @@ export interface Route {
   /** e.g. "East - 504 King towards Dundas West Station" */
   headsigns: string[];
   lines: LngLat[][];
+  /**
+   * Where each line can be boarded, parallel to `lines`. Routes from GTFS feeds
+   * have it; without it a route can be boarded anywhere along its lines.
+   */
+  boardAt?: LngLat[][];
+  /** Measured in-service speed, metres per minute. */
+  speed?: number;
+  /** Measured daytime gap between departures, minutes. */
+  headwayMin?: number;
 }
 
 export interface Stop {
