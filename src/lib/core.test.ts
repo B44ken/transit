@@ -4,6 +4,7 @@ import { bearing, nearestOnPolyline, polyline, slice, toLngLat, toXY } from './g
 import { groupVehicles, nearbyDepartures } from './departures';
 import { headsignFor, shortHeadsign } from './headsign';
 import { buildNetwork, placeName } from './network';
+import { decodeNetwork, type NetworkFile } from './networkFile';
 import { planTrips } from './planner/plan';
 import { rides } from './planner/types';
 import { rankPlaces, recordVisit } from './places';
@@ -11,7 +12,9 @@ import { searchDestinations } from './search';
 import type { LngLat, NetworkData, Vehicle } from './types';
 
 const net = buildNetwork(
-  JSON.parse(readFileSync(new URL('../../public/data/network.json', import.meta.url), 'utf8')) as NetworkData,
+  decodeNetwork(
+    JSON.parse(readFileSync(new URL('../../public/data/network.json', import.meta.url), 'utf8')) as NetworkFile,
+  ),
 );
 
 const UNION: LngLat = [-79.3806, 43.6453];

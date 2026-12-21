@@ -5,9 +5,10 @@
 }
 
 .loading {
-  display: grid;
-  place-items: center;
-  height: 100dvh;
+  position: absolute;
+  inset: auto 0 calc(32px + env(safe-area-inset-bottom)) 0;
+  text-align: center;
   color: var(--dim);
   font-size: 14px;
+  pointer-events: none;
 }

@@ -23,7 +23,8 @@ export interface Network {
   };
 }
 
-const LINE_SAMPLE_M = 60;
+// Lookups widen their radius by this spacing, so a coarser one only costs a few more candidates.
+const LINE_SAMPLE_M = 150;
 
 export function buildNetwork(data: NetworkData): Network {
   const lines: RouteLine[] = data.routes.flatMap((route) =>

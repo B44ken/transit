@@ -14,7 +14,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { convertFeed } from './convert.mjs';
+import { encodeNetwork } from '../src/lib/networkFile.ts';
+import { convertFeed, simplify } from './convert.mjs';
 import { FEEDS } from './feeds.mjs';
 import { fetchFeed } from './gtfs.mjs';
 
@@ -48,7 +49,7 @@ const routes = read('routes.json').map((r) => ({
   headsigns: Object.keys(r.h ?? {})
     .sort()
     .map((k) => r.h[k]),
-  lines: r.s.map((segment) => segment.map(unproject)),
+  lines: r.s.map((segment) => simplify(segment.map(unproject))),
 }));
 
 const stops = read('stops.json').map((s) => ({
@@ -72,5 +73,5 @@ for (const feed of FEEDS) {
 }
 
 const out = join(here, '..', 'public', 'data', 'network.json');
-writeFileSync(out, JSON.stringify(network));
+writeFileSync(out, JSON.stringify(encodeNetwork(network)));
 console.log(`wrote ${routes.length} routes, ${stops.length} stops, ${stations.length} stations → ${out}`);

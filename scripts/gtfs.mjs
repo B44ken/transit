@@ -16,6 +16,11 @@ export async function fetchFeed(feed, cacheDir) {
   return zip;
 }
 
+/** Whether the feed has a table; some (calendar.txt, calendar_dates.txt) are optional. */
+export function hasTable(zip, name) {
+  return execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).split('\n').includes(name);
+}
+
 /** Rows of one table (e.g. 'stops.txt') as objects keyed by column name. */
 export function readTable(zip, name) {
   const text = execFileSync('unzip', ['-p', zip, name], { maxBuffer: 1 << 30, encoding: 'utf8' });

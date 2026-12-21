@@ -2,7 +2,7 @@
 // Runs the trip planner off the main thread so dragging pins stays smooth.
 
 import { buildNetwork, type Network } from '../network';
-import type { NetworkData } from '../types';
+import { decodeNetwork, type NetworkFile } from '../networkFile';
 import type { PlanRequest, PlanResponse } from './client';
 import { planTrips } from './plan';
 
@@ -10,8 +10,8 @@ let network: Promise<Network> | null = null;
 
 const loadNetwork = () =>
   (network ??= fetch('/data/network.json')
-    .then((r) => r.json() as Promise<NetworkData>)
-    .then(buildNetwork));
+    .then((r) => r.json() as Promise<NetworkFile>)
+    .then((file) => buildNetwork(decodeNetwork(file))));
 
 self.onmessage = async ({ data }: MessageEvent<PlanRequest>) => {
   let response: PlanResponse;

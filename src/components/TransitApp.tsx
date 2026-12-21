@@ -73,8 +73,6 @@ export function TransitApp() {
     setCamera({ points: [location.position] });
   };
 
-  if (!network) return <div className={styles.loading}>Loading the TTC network…</div>;
-
   const trip = trips.status === 'ready' ? (trips.trips[selectedTrip] ?? null) : null;
 
   return (
@@ -95,62 +93,69 @@ export function TransitApp() {
         onPickPlace={(place: Place) => goTo(place.at)}
       />
 
-      <MapButtons onSearch={() => setSearchOpen(true)} onLocate={locate} originMoved={!journey.originIsMe} />
+      {/* The map loads its tiles while the network downloads. */}
+      {!network && <div className={styles.loading}>Loading the network…</div>}
 
-      {journey.destination ? (
-        <BottomSheet
-          key="trip"
-          onHeightChange={setSheetHeight}
-          header={
-            <TripHeader
-              from={journey.originIsMe ? 'your location' : nameOf(journey.origin)}
-              to={nameOf(journey.destination)}
-              onSwap={journey.swap}
-              onClear={journey.clearDestination}
-            />
-          }
-        >
-          <TripPanel
-            network={network}
-            state={trips}
-            vehicles={vehicles}
-            selected={selectedTrip}
-            onSelect={setSelectedTrip}
-          />
-        </BottomSheet>
-      ) : (
-        <BottomSheet
-          key="nearby"
-          onHeightChange={setSheetHeight}
-          header={
-            <NearbyHeader
-              placeName={nameOf(journey.origin)}
-              isMe={journey.originIsMe}
-              feed={vehicles.status}
-            />
-          }
-        >
-          <NearbyPanel
-            network={network}
-            at={journey.origin}
-            vehicles={vehicles}
-            places={likelyPlaces}
-            onPickPlace={(place) => goTo(place.at)}
-          />
-        </BottomSheet>
-      )}
+      {network && (
+        <>
+          <MapButtons onSearch={() => setSearchOpen(true)} onLocate={locate} originMoved={!journey.originIsMe} />
 
-      {searchOpen && (
-        <SearchScreen
-          network={network}
-          places={places}
-          onClose={() => setSearchOpen(false)}
-          onPick={(result: SearchResult) => {
-            setSearchOpen(false);
-            setPicked(result);
-            goTo(result.at);
-          }}
-        />
+          {journey.destination ? (
+            <BottomSheet
+              key="trip"
+              onHeightChange={setSheetHeight}
+              header={
+                <TripHeader
+                  from={journey.originIsMe ? 'your location' : nameOf(journey.origin)}
+                  to={nameOf(journey.destination)}
+                  onSwap={journey.swap}
+                  onClear={journey.clearDestination}
+                />
+              }
+            >
+              <TripPanel
+                network={network}
+                state={trips}
+                vehicles={vehicles}
+                selected={selectedTrip}
+                onSelect={setSelectedTrip}
+              />
+            </BottomSheet>
+          ) : (
+            <BottomSheet
+              key="nearby"
+              onHeightChange={setSheetHeight}
+              header={
+                <NearbyHeader
+                  placeName={nameOf(journey.origin)}
+                  isMe={journey.originIsMe}
+                  feed={vehicles.status}
+                />
+              }
+            >
+              <NearbyPanel
+                network={network}
+                at={journey.origin}
+                vehicles={vehicles}
+                places={likelyPlaces}
+                onPickPlace={(place) => goTo(place.at)}
+              />
+            </BottomSheet>
+          )}
+
+          {searchOpen && (
+            <SearchScreen
+              network={network}
+              places={places}
+              onClose={() => setSearchOpen(false)}
+              onPick={(result: SearchResult) => {
+                setSearchOpen(false);
+                setPicked(result);
+                goTo(result.at);
+              }}
+            />
+          )}
+        </>
       )}
     </main>
   );

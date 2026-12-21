@@ -38,6 +38,7 @@ src/
     planner/                trip planner (graph + Dijkstra), run in a Web Worker
     places.ts               learned destinations and their ranking
     search.ts               destination search: local network, plus Photon for addresses
+functions/api/vehicles.ts   Pages Function: slimmed, edge-cached TTC vehicle positions
   hooks/                    one concern each: network, vehicles, location, trips, places, journey
   components/
     TransitApp.tsx          app state and layout
@@ -62,7 +63,9 @@ Each route is measured on the feed's busiest weekday: its stop patterns, median 
 daytime headway. These routes are boarded only at their stops, and show "about every N min"
 until live data is wired in. Delete `scripts/cache/<feed>.zip` to pull a fresh feed.
 
-Live positions come from the public umoiq (NextBus) feed, polled straight from the browser. ETAs are estimated from where each
+Live positions come from the public umoiq (NextBus) feed, through `functions/api/vehicles.ts`,
+which slims it from ~120 KB to what the app needs and caches it at the edge for 10 s. Locally,
+`npx wrangler pages dev dist` serves the function too. ETAs are estimated from where each
 vehicle is and how fast that mode usually moves. When the feed is down the app says so: subway
 shows "every few min" and surface routes show "no live times", never invented countdowns.
 

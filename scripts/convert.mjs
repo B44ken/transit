@@ -11,9 +11,10 @@
 //     the busier direction
 //   • headsigns       — the most common headsign in each direction
 
-import { minutesOf, readTable } from './gtfs.mjs';
+import { hasTable, minutesOf, readTable } from './gtfs.mjs';
 
-const SIMPLIFY_M = 8;
+/** Points closer than this to the simplified line are dropped; invisible at street zoom. */
+export const SIMPLIFY_M = 5;
 const DAY_START = 7 * 60;
 const DAY_END = 19 * 60;
 
@@ -142,13 +143,7 @@ const parseDate = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +
 const formatDate = (d) => d.toISOString().slice(0, 10).replaceAll('-', '');
 
 /** calendar.txt and calendar_dates.txt are each optional in GTFS. */
-function tryTable(zip, name) {
-  try {
-    return readTable(zip, name);
-  } catch {
-    return [];
-  }
-}
+const tryTable = (zip, name) => (hasTable(zip, name) ? readTable(zip, name) : []);
 
 /** One representative trip per distinct stop sequence, ignoring direction and express subsets. */
 function stopPatterns(trips, stopTimes) {
@@ -226,7 +221,7 @@ function length(line) {
 }
 
 /** Douglas–Peucker: drop points within SIMPLIFY_M of the line through their neighbours. */
-function simplify(line) {
+export function simplify(line) {
   if (line.length < 3) return line;
   const keep = new Uint8Array(line.length);
   keep[0] = keep[line.length - 1] = 1;

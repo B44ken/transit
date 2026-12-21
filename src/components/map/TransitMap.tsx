@@ -18,7 +18,8 @@ export interface CameraRequest {
 }
 
 interface Props {
-  network: Network;
+  /** Null while the network downloads; the basemap loads meanwhile. */
+  network: Network | null;
   origin: LngLat;
   originIsMe: boolean;
   destination: LngLat | null;
@@ -59,8 +60,8 @@ export default function TransitMap(props: Props) {
     m.on('load', () => {
       HIDDEN_BASE_LAYERS.forEach((id) => m.setLayoutProperty(id, 'visibility', 'none'));
       const empty = { type: 'FeatureCollection' as const, features: [] };
-      m.addSource(SOURCES.routes, { type: 'geojson', data: routesGeoJSON(network) });
-      m.addSource(SOURCES.stations, { type: 'geojson', data: stationsGeoJSON(network) });
+      m.addSource(SOURCES.routes, { type: 'geojson', data: empty });
+      m.addSource(SOURCES.stations, { type: 'geojson', data: empty });
       m.addSource(SOURCES.trip, { type: 'geojson', data: empty });
       m.addSource(SOURCES.vehicles, { type: 'geojson', data: empty });
       NETWORK_LAYERS.forEach((layer) => m.addLayer(layer));
@@ -68,11 +69,17 @@ export default function TransitMap(props: Props) {
     });
     return () => m.remove();
     // The map is created once; later prop changes are applied by the effects below.
-  }, [network]);
+  }, []);
+
+  useEffect(() => {
+    if (!map || !network) return;
+    (map.getSource(SOURCES.routes) as GeoJSONSource).setData(routesGeoJSON(network));
+    (map.getSource(SOURCES.stations) as GeoJSONSource).setData(stationsGeoJSON(network));
+  }, [map, network]);
 
   // Selected trip: draw it and fade the rest of the network.
   useEffect(() => {
-    if (!map) return;
+    if (!map || !network) return;
     (map.getSource(SOURCES.trip) as GeoJSONSource).setData(tripGeoJSON(network, trip));
     for (const id of ROUTE_LAYER_IDS) {
       map.setPaintProperty(id, 'line-opacity', trip ? ROUTE_OPACITY[id] * 0.25 : ROUTE_OPACITY[id]);
@@ -80,7 +87,7 @@ export default function TransitMap(props: Props) {
   }, [map, network, trip]);
 
   useEffect(() => {
-    if (!map) return;
+    if (!map || !network) return;
     (map.getSource(SOURCES.vehicles) as GeoJSONSource).setData(vehiclesGeoJSON(network, vehicles));
   }, [map, network, vehicles]);
 
