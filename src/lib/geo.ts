@@ -56,19 +56,32 @@ export interface LineHit {
 }
 
 export function nearestOnPolyline(line: Polyline, p: XY): LineHit {
-  let best: LineHit = { point: line.points[0], along: 0, dist: distance(line.points[0], p) };
-  for (let i = 1; i < line.points.length; i++) {
-    const a = line.points[i - 1];
-    const b = line.points[i];
+  // Hot path (network build, every lookup): track the best segment in plain
+  // numbers and build the result once, rather than allocating per segment.
+  const { points } = line;
+  let bestI = 0;
+  let bestT = 0;
+  let bestD2 = (points[0][0] - p[0]) ** 2 + (points[0][1] - p[1]) ** 2;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const len2 = dx * dx + dy * dy;
     const t = len2 === 0 ? 0 : clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2, 0, 1);
-    const q: XY = [a[0] + t * dx, a[1] + t * dy];
-    const d = distance(q, p);
-    if (d < best.dist) best = { point: q, along: line.cum[i - 1] + t * Math.sqrt(len2), dist: d };
+    const d2 = (a[0] + t * dx - p[0]) ** 2 + (a[1] + t * dy - p[1]) ** 2;
+    if (d2 < bestD2) {
+      bestD2 = d2;
+      bestI = i;
+      bestT = t;
+    }
   }
-  return best;
+  if (bestI === 0) return { point: points[0], along: 0, dist: Math.sqrt(bestD2) };
+  const a = points[bestI - 1];
+  const b = points[bestI];
+  const point: XY = [a[0] + bestT * (b[0] - a[0]), a[1] + bestT * (b[1] - a[1])];
+  const along = line.cum[bestI - 1] + bestT * (line.cum[bestI] - line.cum[bestI - 1]);
+  return { point, along, dist: Math.sqrt(bestD2) };
 }
 
 export function pointAt(line: Polyline, along: number): XY {

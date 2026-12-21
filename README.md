@@ -38,6 +38,7 @@ src/
     planner/                trip planner (graph + Dijkstra), run in a Web Worker
     places.ts               learned destinations and their ranking
     search.ts               destination search: local network, plus Photon for addresses
+public/sw.js                service worker: repeat visits load from the device
 functions/api/vehicles.ts   Pages Function: slimmed, edge-cached TTC vehicle positions
   hooks/                    one concern each: network, vehicles, location, trips, places, journey
   components/

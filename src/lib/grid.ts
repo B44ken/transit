@@ -3,7 +3,7 @@ import { distance } from './geo';
 
 /** Uniform spatial hash for "what's within r metres of p" queries. */
 export class Grid<T> {
-  private cells = new Map<string, { at: XY; item: T }[]>();
+  private cells = new Map<number, { at: XY; item: T }[]>();
 
   constructor(private readonly cellSize: number) {}
 
@@ -31,7 +31,8 @@ export class Grid<T> {
     return out.sort((a, b) => a.dist - b.dist);
   }
 
-  private key(x: number, y: number): string {
-    return x + ',' + y;
+  /** One number per cell: cell indices stay well under 500,000 across the region. */
+  private key(x: number, y: number): number {
+    return x * 1_000_000 + y;
   }
 }
